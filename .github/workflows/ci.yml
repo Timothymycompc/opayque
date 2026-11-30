@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'claude/**' ]
   pull_request:
 
 jobs:
@@ -43,6 +43,28 @@ jobs:
 
       - name: Build
         run: yarn build
+        env:
+          # Public (browser-visible) values only, set as repo Actions *variables*.
+          # Empty values are fine for CI; set them if the phone should run the CI build.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SOLANA_NETWORK: ${{ vars.NEXT_PUBLIC_SOLANA_NETWORK }}
+          NEXT_PUBLIC_SOLANA_RPC_URL: ${{ vars.NEXT_PUBLIC_SOLANA_RPC_URL }}
+          NEXT_PUBLIC_OPAYQUE_PROGRAM_ID: ${{ vars.NEXT_PUBLIC_OPAYQUE_PROGRAM_ID }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+
+      # Prebuilt .next for the Termux sync script (scripts/termux/opq-sync.sh),
+      # so the phone can skip the heavy `next build`.
+      - name: Upload build for Termux sync
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 3
 
   anchor:
     runs-on: ubuntu-latest
