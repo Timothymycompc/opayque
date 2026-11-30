@@ -38,7 +38,7 @@ describe("feedback helper", () => {
       value: vibrate,
       configurable: true,
     });
-    globalThis.AudioContext = undefined;
+    (globalThis as { AudioContext?: unknown }).AudioContext = undefined;
 
     expect(() => triggerFeedback("mode")).not.toThrow();
   });

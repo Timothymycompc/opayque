@@ -24,7 +24,7 @@ function mockSupabaseAuth(page: Page) {
           "sb-playwright-example-auth-token=test-token; Path=/; SameSite=Lax",
           "sb-playwright-example-auth-token-code-verifier=test-verifier; Path=/; SameSite=Lax",
           "opayque_mock_session=active; Path=/; SameSite=Lax",
-        ] },
+        ].join("\n") },
         body: JSON.stringify({
           access_token: "test-token",
           refresh_token: "test-refresh",
